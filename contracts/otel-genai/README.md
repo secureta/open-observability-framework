@@ -18,9 +18,15 @@ This contract defines the **metadata-only** Cloudflare Basin / Apache Iceberg sc
 | Source | Protocol | `service.name` | Mapped Events |
 | :--- | :--- | :--- | :--- |
 | **Claude Code** | OTLP (`4327`/`4328`) | `claude-code` | `claude_code.api_request` -> `chat`, `claude_code.api_error` -> `chat` (`error`), `claude_code.tool_result` -> `execute_tool`, `claude_code.user_prompt` -> `session` |
-| **Codex CLI** | OTLP (`4327`/`4328`) | `codex-cli` | `codex.sse_event` / `codex.api_request` -> `chat`, `codex.tool_result` / `codex.tool_decision` -> `execute_tool`, `codex.conversation_starts` -> `session` |
-| **Antigravity (`agy`) / herdr** | Local JSONL (`transcript.jsonl`) | `antigravity` | `PLANNER_RESPONSE` -> `invoke_agent` (tool names & counts only; `content`, `thinking`, `tool_calls[].arguments` stripped), `USER_INPUT` -> `session` |
+| **Codex CLI** | OTLP (`4327`/`4328`) | `codex-cli` | `codex.api_request` / `codex.websocket_request` / `codex.sse_event` / `codex.websocket_event` -> `chat`, `codex.tool_result` -> `execute_tool`, `codex.tool_decision` -> `tool_decision`, `codex.conversation_starts` -> `session` |
+| **Antigravity (`agy`) / herdr** | Local JSONL (`transcript.jsonl`) | `antigravity` | `PLANNER_RESPONSE` -> `invoke_agent` (tool names & counts only; `content`, `thinking`, `tool_calls[].arguments` stripped; multi-tool list in `attributes.tool_names`), `USER_INPUT` -> `session` |
 | **Pi (`pi-coding-agent`)** | Local JSONL (`~/.pi/agent/sessions/**/*.jsonl`) | `pi` | `message` (`role: assistant`) -> `chat` (`provider`, `model`, `usage`, `cost`, `stopReason`, tool names only; `text` & `thinking` stripped), `session` / `model_change` -> `session` |
+
+## Query Safeguards
+
+- **Avoid request double-counting**: Codex emits both request events (`codex.api_request`, `codex.websocket_request`) and stream usage events (`codex.sse_event`, `codex.websocket_event`). Count requests conditionally by `event_name` and average HTTP latency separately from `codex.websocket_request` send latency (see [ai_coding_agents.sql](../../adapters/storage/cloudflare-basin-iceberg/queries/ai_coding_agents.sql)).
+- **Exclude approval rows from tool metrics**: Filter out `event_name IN ('codex.tool_decision', 'claude_code.tool_decision')` when aggregating tool call volume, error rate, and duration.
+- For full investigation workflows and cross-table SIEM joins, see [skills/query-observability-telemetry/SKILL.md](../../skills/query-observability-telemetry/SKILL.md).
 
 ## Lockstep Files
 

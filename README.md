@@ -52,7 +52,7 @@ flowchart LR
 - [adapters/collect/cloudflare-graphql-exporter/](./adapters/collect/cloudflare-graphql-exporter/README.md) — Zero-dependency Node.js 22+ loopback Prometheus exporter for Cloudflare GraphQL Analytics (`httpRequests1mGroups`)
 - [adapters/storage/cloudflare-basin-iceberg/terraform/](./adapters/storage/cloudflare-basin-iceberg/terraform/README.md) & [adapters/storage/cloudflare-basin-iceberg/pulumi/](./adapters/storage/cloudflare-basin-iceberg/pulumi/README.md) — Declarative Cloud IaC (`OpenTofu/Terraform` and `Pulumi TypeScript`, including optional `logpush_jobs` / `logpushJobs`), [pipeline.sql](./adapters/storage/cloudflare-basin-iceberg/pipeline.sql), [siem_hunting.sql](./adapters/storage/cloudflare-basin-iceberg/queries/siem_hunting.sql), [github_actions_monitoring.sql](./adapters/storage/cloudflare-basin-iceberg/queries/github_actions_monitoring.sql), and [cloudflare_monitoring.sql](./adapters/storage/cloudflare-basin-iceberg/queries/cloudflare_monitoring.sql)
 - [tests/ocsf-contracts.test.mjs](./tests/ocsf-contracts.test.mjs), [tests/prometheus-metrics.test.mjs](./tests/prometheus-metrics.test.mjs), & [tests/cloudflare-telemetry.test.mjs](./tests/cloudflare-telemetry.test.mjs) — Zero-dependency contract, Cloud IaC mock-API lifecycle, live Vector & Fluent Bit E2E wire/schema tests, live Prometheus pull E2E tests, and Cloudflare Audit Logs / Logpush / GraphQL Exporter E2E tests
-- [skills/](./skills/compose-observability-stack/SKILL.md) — Agent skills (`compose-observability-stack`, `setup-cloudflare-basin-iceberg`)
+- [skills/](./skills/compose-observability-stack/SKILL.md) — Agent skills (`compose-observability-stack`, `setup-cloudflare-basin-iceberg`, `query-observability-telemetry`)
 
 ---
 

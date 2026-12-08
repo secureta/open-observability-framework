@@ -23,6 +23,12 @@ This directory defines the vendor-neutral FinOps telemetry contract for the Open
 | `ChargePeriodStart` / `ChargePeriodEnd` | UTC period boundaries (RFC 3339 ms) | UTC day/usage window boundaries (RFC 3339 ms) |
 | `Tags` | JSON object (`oof_collector`, `cost_basis`, `snapshot_ts_ms`, `snapshot_date`, `bucket`, etc.) | JSON object (`oof_collector`, `cost_basis`, `snapshot_ts_ms`, `snapshot_date`, `organization`, `repository`, etc.) |
 
+## Query Safeguards
+
+- **Select only the latest snapshot per billing day**: Daily runs and manual reruns append new rows. Always filter to `MAX(Tags.snapshot_ts_ms)` per `(ProviderName, BillingAccountId, dataset, DATE_TRUNC('day', ChargePeriodStart))` (see [finops_monitoring.sql](../../adapters/storage/cloudflare-basin-iceberg/queries/finops_monitoring.sql)).
+- **Keep `billed_usage` separate from `list_price_estimate`**: Group or filter by `Tags.cost_basis` so invoice-backed charges (GitHub) are never summed directly with pre-free-tier list-price estimates (Cloudflare).
+- For dialect differences and full investigation patterns, see [skills/query-observability-telemetry/SKILL.md](../../skills/query-observability-telemetry/SKILL.md).
+
 ## Lockstep Files
 
 Keep the following files in strict column lockstep:
