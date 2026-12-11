@@ -7,6 +7,7 @@ This repository provides a modular, skill-driven framework for assembling **SIEM
 Project skills are registered in [.agents/skills.json](./.agents/skills.json) and live under `skills/`:
 - `compose-observability-stack`: Design or adapt `oof.stack.yaml` across framework slots (`schema`, `collect`, `detect`, `ingest`, `storage`, `apm`, `query`).
 - `setup-cloudflare-basin-iceberg`: Provision Cloudflare R2, Basin Catalog, authenticated OCSF Basin Stream (`direct-basin-http`), Iceberg Sink, Basin Pipeline, and configure Vector / Fluent Bit / OTel Collector.
+- `query-observability-telemetry`: Investigate incidents, hunt security events, and query OCSF (`siem.ocsf_event_log_activity`), OTel GenAI (`ai.genai_usage`), FOCUS (`finops.focus_cost_and_usage`), and Prometheus metrics with adapter/product catalogs and deduplication safeguards.
 
 ## Invariants
 

@@ -90,3 +90,18 @@ Both [Vector GitHub Actions Webhook Collector](../../adapters/collect/vector-git
 | `device.os` | Runner labels / `RUNNER_OS` | `linux`/`ubuntu`=`200`, `windows`=`100`, `macos`/`darwin`=`300`; omitted if unknown |
 | `actor.user.name` / `uid` | `triggering_actor` -> `actor` -> `sender` -> `GITHUB_ACTOR` | Triggering user login and numeric ID |
 | `unmapped` | `github_event`, `repository`, `workflow`, `job`, `run_id`, `run_attempt`, `trigger_event`, `is_fork_pr`, `is_self_hosted`, `duration_ms`, `queue_duration_ms`, `alert_rule`, `html_url` | Structured CI/CD observability & SIEM fields |
+
+---
+
+## Cloudflare Telemetry Mapping (`cloudflare-audit-logs` & `cloudflare-logpush`)
+
+Both [Cloudflare Audit Logs Collector](../../adapters/collect/cloudflare-audit-logs/README.md) (`log_provider = "cloudflare-audit-logs"`) and [Vector Cloudflare Logpush Collector](../../adapters/collect/vector-cloudflare-logpush/README.md) (`log_provider = "cloudflare-logpush"`) emit standard OCSF v1.3.0 `Event Log Activity` (`1008`, `activity_id = 99`, `type_uid = 100899`):
+
+| OCSF Path | `cloudflare-audit-logs` | `cloudflare-logpush` | Notes |
+| :--- | :--- | :--- | :--- |
+| `severity_id` / `severity` | Failed action (`action_result = false`) -> `4` (`High`); destructive or security-sensitive action/resource (`delete`, `revoke`, `token`, `waf`, `access`, `role`, `member`) -> `3` (`Medium`); otherwise `1` (`Informational`) | `firewall_events`: `block`/`drop`/`connectionclose` -> `4`, challenges/`l7ddos` -> `3`, `log`/`simulate` -> `2`; `http_requests`: `5xx` -> `4`, `4xx` -> `3`; `access_requests`: denied -> `4`; otherwise `1` | Consistent severity across SIEM hunting queries |
+| `log_name` | `"<resource_type>:<action_type>"` or `<action_type>` | `"cloudflare:<dataset>"` | Datasets: `http_requests`, `firewall_events`, `dns_logs`, `access_requests`, `gateway_dns` |
+| `log_provider` | `"cloudflare-audit-logs"` | `"cloudflare-logpush"` | Filter key in `siem.ocsf_event_log_activity` |
+| `metadata.original_event_uid` | Audit log `id` | `RayID` / `ClientRequestID` / event ID | Always deduplicate `cloudflare-audit-logs` by `metadata.original_event_uid` because checkpoint polling overlaps boundaries |
+| `actor.user.name` / `uid` | `actor.email` (fallback `actor.type`) / `actor.id` | `UserEmail` / `Email` (Access logs) | Actor attribution |
+| `unmapped` | `action_type`, `action_result`, `action_info`, `resource_type`, `resource_id`, `actor_ip`, `actor_type`, `interface`, `owner_id`, `metadata` | `cloudflare_dataset`, `request_host`, `edge_status`, `cache_status`, `waf_action`, `waf_source`, `waf_rule_id`, `client_ip`, `client_country`, `access_allowed`, `access_app_uid`, `policy_id`, `dns_query_name`, `resolver_decision` | For query patterns and dialect examples, see [skills/query-observability-telemetry/SKILL.md](../../skills/query-observability-telemetry/SKILL.md) |
